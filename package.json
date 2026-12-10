@@ -56,7 +56,7 @@
     "test": "vitest run tests/unit",
     "test:live": "vitest run tests/live --testTimeout 120000",
     "refresh-registry": "node scripts/refresh-registry.mjs",
-    "docs:api": "typedoc",
+    "docs:api": "node --import ./scripts/typedoc-minimatch-compat.mjs node_modules/typedoc/bin/typedoc",
     "prepublishOnly": "npm run build && npm test"
   },
   "peerDependencies": {
@@ -71,6 +71,7 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/ws": "^8.18.0",
+    "minimatch": "^11.0.8",
     "tsup": "^9.0.0",
     "typedoc": "^0.28.0",
     "typescript": "^5.9.0",
@@ -78,5 +79,8 @@
     "vite": "^8.3.5",
     "vitest": "^5.0.5",
     "ws": "^8.18.0"
+  },
+  "overrides": {
+    "minimatch": "$minimatch"
   }
 }
