@@ -2,23 +2,21 @@
 
 > TypeScript SDK for Robinhood Chain: Stock Tokens, Chainlink quotes, multiplier-correct portfolios, Uniswap v3 swaps, USDG, launchpad watchers, and the sequencer firehose. hoodchain.
 
-# hoodchain
+# hoodchain: TypeScript SDK for Robinhood Chain
 
-**The TypeScript SDK for [Robinhood Chain](https://docs.robinhood.com/chain/) (chain ID 4663).**
+**hoodchain is a TypeScript SDK, built on viem, that reads and trades on [Robinhood Chain](https://docs.robinhood.com/chain/) (mainnet chain ID 4663, testnet 46630): Stock Token prices and portfolios, Uniswap v3 swaps, USDG, launchpad watchers and the sequencer firehose.**
 
-Typed, tree-shakeable, viem-native. Stock Tokens with multiplier-correct math, Chainlink
-quotes with staleness guards, Uniswap v3 swaps, USDG, launchpad watchers for NOXA & The
-Odyssey, and the raw sequencer firehose.
+Typed, tree-shakeable and viem-native. Chainlink quotes carry staleness guards, and Stock Token
+share math accounts for each token's multiplier.
 
-- **95 verified Stock Tokens**: discovered on Blockscout, verified on-chain against the
+- **95 verified Stock Tokens.** Discovered on Blockscout, verified on-chain against the
   single shared `Stock` beacon, shipped as checked-in data you can regenerate and re-verify
   with one command.
-- **34 live Chainlink feeds**: mapped from Chainlink's official directory, each verified
-  answering `latestRoundData()` at generation time.
-- **Multiplier-correct portfolios**: the SDK's share math is asserted against each token's
+- **34 live Chainlink feeds.** Mapped from Chainlink's official directory, each verified
+  answering `latestRoundData()` at generation time. The other 61 tokens have no feed in the registry, so they can be read but not priced.
+- **Multiplier-correct portfolios.** The SDK's share math is asserted against each token's
   own on-chain `balanceOfUI()` in the live test suite.
-- **Zero runtime dependencies**: `viem` is a peer; `ws` is an optional peer (Node ≤ 21
-  firehose only).
+- **No runtime dependencies.** `viem` is a peer; `ws` is an optional peer, used only when the runtime has no global `WebSocket`.
 
 Docs: **https://nirholas.github.io/robinhood-chain-sdk/** · API reference: `/api` on the docs site
 
@@ -28,7 +26,7 @@ Docs: **https://nirholas.github.io/robinhood-chain-sdk/** · API reference: `/ap
 npm install hoodchain viem
 ```
 
-Node ≥ 20. `viem` is a peer dependency, so install it alongside the SDK. To work against a local checkout instead, use `npm i ../robinhood-chain-sdk`.
+Node `^22.20.0 || >=24.5.0` (the `engines` field). `viem` (`^2.55.0`) is a peer dependency, so install it alongside the SDK. To work against a local checkout instead, use `npm i ../robinhood-chain-sdk`.
 
 ## Quickstart
 
@@ -54,7 +52,7 @@ for (const p of portfolio.positions) {
 Stock Tokens implement ERC-8056: `uiMultiplier()` is the 1e18-scaled shares-per-token
 ratio, and it rises with splits and reinvested dividends instead of rebasing balances.
 
-1. **USD value is `balance × feed price`: nothing else.** Robinhood's Chainlink feeds
+1. **USD value is `balance × feed price`, nothing else.** Robinhood's Chainlink feeds
    already return the multiplier-adjusted token price. Multiplying by the multiplier again
    double-counts every corporate action.
 2. **Raw balances are not share counts.** Share-equivalents are
@@ -86,6 +84,7 @@ const hood = createHoodClient({
   account: privateKeyToAccount(process.env.ROBINHOOD_CHAIN_PRIVATE_KEY as `0x${string}`),
 })
 
+// The account needs a WETH balance first: wrap faucet ETH as examples/swap-testnet.ts does.
 const { hash, receipt, quote } = await executeSwap(hood, {
   tokenIn: TESTNET_ADDRESSES.weth,
   tokenOut: TESTNET_STOCK_TOKENS.NFLX,
@@ -123,12 +122,12 @@ import { subscribeFeed } from 'hoodchain'
 
 const sub = await subscribeFeed((msg) => {
   for (const tx of msg.transactions) console.log(tx.hash, tx.transaction.to)
-}) // every sequenced tx, ~100-300ms before it's queryable over RPC
+}) // every sequenced tx, 100 to 300 ms before it's queryable over RPC
 sub.close()
 ```
 
-Uses the global `WebSocket` on Node ≥ 22 and browsers; on Node 20/21 install the optional
-`ws` peer.
+Uses the global `WebSocket` (Node 22+ and browsers). In a runtime without one, install the optional
+`ws` peer and the SDK falls back to it.
 
 ## The registry
 
@@ -161,7 +160,7 @@ npm run test:live # integration: real mainnet reads + (env-gated) real testnet s
 `test:live` hits the public RPC: Chainlink quotes for every priced token, USDG supply,
 QuoterV2 quotes both directions, launchpad log scans, 30s of live firehose, and the
 `balanceOfUI()` cross-check. The testnet swap E2E runs when `ROBINHOOD_CHAIN_PRIVATE_KEY`
-holds a funded testnet key: fund one at
+holds a funded testnet key. Fund one at
 [faucet.testnet.chain.robinhood.com](https://faucet.testnet.chain.robinhood.com/)
 (browser-only: Cloudflare Turnstile + Google Sign-In; drips 0.01 ETH + five of each test
 Stock Token per 24 h).
@@ -170,7 +169,7 @@ Wallet keys live in env vars only. Never commit `.env` (already gitignored).
 
 ## Docs site (GitHub Pages)
 
-The static site in [`docs/`](./docs) works by opening `docs/index.html` locally: the
+The static site in [`docs/`](./docs) works by opening `docs/index.html` locally. The
 landing page reads live Stock Token prices from the public RPC in your browser. One-time
 Pages setup: **Settings → Pages → Deploy from a branch → `main` → `/docs`**. Regenerate
 the API reference with `npm run docs:api`.
@@ -186,6 +185,62 @@ npm publish --access public
 
 All rights reserved. See [LICENSE](LICENSE).
 
-## Star History
+## FAQ
 
-[![Star History Chart](https://api.star-history.com/svg?repos=nirholas/robinhood-chain-sdk&type=Date)](https://www.star-history.com/#nirholas/robinhood-chain-sdk&Date)
+### What are the chain ID, RPC URL and explorer for Robinhood Chain?
+
+Mainnet is chain ID 4663 (RPC `https://rpc.mainnet.chain.robinhood.com`, explorer
+`https://robinhoodchain.blockscout.com`). Testnet is chain ID 46630 (RPC
+`https://rpc.testnet.chain.robinhood.com`, explorer `https://explorer.testnet.chain.robinhood.com`).
+Both use ETH as the native token and Blockscout as the explorer. These come from viem's `robinhood` and
+`robinhoodTestnet` chain definitions, which `createHoodClient` uses. The SDK also exports
+`MAINNET_EXPLORER_URL` and `MAINNET_FEED_URL` (`wss://feed.mainnet.chain.robinhood.com`).
+
+### How do I connect to Robinhood Chain from viem or TypeScript?
+
+Use `createHoodClient()` for a read-only mainnet client, or `createHoodClient({ chain: 'testnet' })`.
+It wraps a viem public client with multicall batching, and a wallet client when you pass `account`.
+If you already use viem directly, `import { robinhood } from 'viem/chains'` gives you the same chain definition.
+Pass `rpcUrl` (for example an Alchemy endpoint) or a full viem `transport` to use your own RPC.
+
+### Do I need an API key or an account?
+
+No. Quotes, portfolios, launch history, the firehose and registry lookups read the public RPC and need no
+key. Only writes (`executeSwap`, `transferUsdg`, `approveUsdg`, `ensureApproval`) need an `account`, for example
+`privateKeyToAccount(process.env.ROBINHOOD_CHAIN_PRIVATE_KEY)`. Keep that key in an environment variable.
+
+### Why is a portfolio value not `balance x multiplier x price`?
+
+Robinhood's Chainlink feeds already return the multiplier-adjusted price of one token, so USD value is
+`balance x feed price` and nothing else. The `uiMultiplier()` ratio only converts a raw balance into
+`shareEquivalent`. `getPortfolio` returns both numbers per position.
+
+### Why do I get `StaleFeedError` or `FeedNotFoundError`?
+
+`getQuote` rejects a feed whose `updatedAt` is older than `maxAgeSeconds`. The default is 72 hours
+(`DEFAULT_MAX_FEED_AGE_SECONDS`) because stock feeds update 24/5. Pass a larger or smaller `maxAgeSeconds` to change it.
+`FeedNotFoundError` means the token is in the registry but has no Chainlink feed (61 of the 95 today), so it can
+be read but not priced. `getPortfolio` lists those symbols in `unpricedSymbols`.
+
+### Why does `executeSwap` throw `StockTokenEligibilityError`?
+
+On mainnet, a swap whose output is a canonical Stock Token throws it unless the client was created with
+`acknowledgeStockTokenEligibility: true`. Swaps into other tokens, sells and all reads are not gated. See the
+note under Swaps above.
+
+### Is there a testnet, and how do I get test funds?
+
+Yes: `createHoodClient({ chain: 'testnet' })` targets chain 46630. There is no official Uniswap deployment there,
+so the SDK ships `TESTNET_ADDRESSES` for the one community v3 deployment with a liquid Stock Token pool, and
+`TESTNET_STOCK_TOKENS` for the faucet tokens (TSLA, AMZN, PLTR, NFLX, AMD). Claim test ETH and tokens at the
+[faucet](https://faucet.testnet.chain.robinhood.com/), which needs a browser.
+
+### Which Node version and which package name?
+
+Install `hoodchain` (the repo is named `robinhood-chain-sdk`). It needs Node `^22.20.0 || >=24.5.0` and the `viem` peer.
+The npm package is at version 0.1.1.
+
+### Can I use it without the network round trip for the token list?
+
+Yes. `listStockTokens()`, `getStockToken('TSLA')` and `getRegistry()` read the checked-in registry with no RPC call.
+The JSON is also exported as `hoodchain/registry/stock-tokens.json`.

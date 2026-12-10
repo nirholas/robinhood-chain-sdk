@@ -1,0 +1,15 @@
+# hoodchain
+
+> hoodchain is a TypeScript SDK, built on viem, for Robinhood Chain (mainnet chain ID 4663, testnet 46630): Stock Token quotes and portfolios, Uniswap v3 swaps, USDG, launchpad watchers and the sequencer firehose. npm package: hoodchain.
+
+## Docs
+
+- [README](https://github.com/nirholas/robinhood-chain-sdk/blob/main/README.md): install, quickstart, modules and FAQ
+- [API reference](https://nirholas.github.io/robinhood-chain-sdk/api/index.html): generated with typedoc
+- [Architecture](https://nirholas.github.io/robinhood-chain-sdk/architecture.html)
+- [AGENTS.md](https://github.com/nirholas/robinhood-chain-sdk/blob/main/AGENTS.md): build, test and layout for coding agents
+
+## Source
+
+- [GitHub](https://github.com/nirholas/robinhood-chain-sdk)
+- [npm](https://www.npmjs.com/package/hoodchain)

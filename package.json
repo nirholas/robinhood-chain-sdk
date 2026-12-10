@@ -5,13 +5,17 @@
   "keywords": [
     "robinhood",
     "robinhood-chain",
+    "hoodchain",
     "stock-tokens",
     "tokenized-equities",
     "usdg",
     "viem",
+    "evm",
     "arbitrum-orbit",
     "chainlink",
-    "uniswap",
+    "uniswap-v3",
+    "launchpad",
+    "typescript",
     "web3"
   ],
   "license": "SEE LICENSE IN LICENSE",

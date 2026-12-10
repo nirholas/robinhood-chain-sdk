@@ -11,6 +11,7 @@ robinhood-chain-sdk is an open-source repository by nirholas, part of the three.
 - [Quickstart](https://github.com/nirholas/robinhood-chain-sdk/blob/HEAD/README.md#quickstart)
 - [Modules](https://github.com/nirholas/robinhood-chain-sdk/blob/HEAD/README.md#modules)
 - [The registry](https://github.com/nirholas/robinhood-chain-sdk/blob/HEAD/README.md#the-registry)
+- [FAQ](https://github.com/nirholas/robinhood-chain-sdk/blob/HEAD/README.md#faq)
 - [Examples](https://github.com/nirholas/robinhood-chain-sdk/blob/HEAD/README.md#examples)
 - [Testing](https://github.com/nirholas/robinhood-chain-sdk/blob/HEAD/README.md#testing)
 - [Docs site (GitHub Pages)](https://github.com/nirholas/robinhood-chain-sdk/blob/HEAD/README.md#docs-site-github-pages)
